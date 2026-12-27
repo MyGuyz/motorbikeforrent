@@ -28,7 +28,9 @@
 
 1. ใน Cloudflare เปิด **Workers & Pages** แล้วสร้างโปรเจกต์ใหม่โดยเชื่อมกับ repo นี้บน GitHub
 2. Build command: `npm run build` และ Deploy command: `npx wrangler deploy`
-3. เมื่อได้ที่อยู่เว็บแล้ว เพิ่มตัวแปรตอน build ชื่อ `SITE_URL` เป็นที่อยู่เต็ม เช่น `https://ชื่อเว็บ.com` แล้ว deploy อีกครั้ง ถ้าไม่ตั้ง รูปตัวอย่างตอนแชร์และลิงก์สองภาษาสำหรับ Google จะไม่แสดง
+3. เลือก production branch เป็น `main` และชื่อโปรเจกต์ต้องตรงกับ `name` ใน `wrangler.jsonc` (ตอนนี้คือ `motorbikeforrent`)
+
+เว็บจริง: https://motorbikeforrent.natthakorn-1412.workers.dev ถ้าเปลี่ยนไปใช้โดเมนของร้าน ให้แก้ที่อยู่ใน `astro.config.mjs`
 
 หลังจากนั้นทุกครั้งที่แก้ไฟล์ใน branch ที่เลือกไว้ เว็บจะอัปเดตเอง
 
