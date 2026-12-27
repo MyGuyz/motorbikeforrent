@@ -1,0 +1,37 @@
+---
+import type { Strings } from '../i18n/th.ts';
+interface Props {
+  t: Strings;
+}
+const { t } = Astro.props;
+---
+
+<section id="terms" class="terms">
+  <div class="wrap">
+    <h2>{t.terms.title}</h2>
+    <div class="terms-grid">
+      <div>
+        <h3>{t.terms.docsTitle}</h3>
+        <dl class="docs">
+          {
+            t.terms.docs.map((d) => (
+              <div>
+                <dt>{d.who}</dt>
+                <dd>
+                  <strong>{d.what}</strong>
+                  <span>{d.note}</span>
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+      <div class="bans">
+        <h3>{t.terms.bansTitle}</h3>
+        <ul>
+          {t.terms.bans.map((ban) => <li>{ban}</li>)}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

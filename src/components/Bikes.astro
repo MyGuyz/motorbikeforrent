@@ -1,0 +1,94 @@
+---
+import { Image } from 'astro:assets';
+import BikeArt from './BikeArt.astro';
+import Plate from './Plate.astro';
+import type { Strings } from '../i18n/th.ts';
+import { bikes } from '../data/shop.ts';
+import { bikePhoto } from '../lib/photos.ts';
+
+interface Props {
+  t: Strings;
+}
+const { t } = Astro.props;
+const list = [...bikes]
+  .sort((a, b) => a.price - b.price)
+  .map((bike) => ({ ...bike, photo: bikePhoto(bike.id) }));
+const tier = (price: number) => (price <= 350 ? 'low' : price <= 400 ? 'mid' : 'high');
+const filters = [
+  { value: 'all', label: t.bikes.all },
+  { value: 'low', label: `350 ${t.bikes.baht}` },
+  { value: 'mid', label: `400 ${t.bikes.baht}` },
+  { value: 'high', label: `500–600 ${t.bikes.baht}` },
+].filter((f) => f.value === 'all' || list.some((b) => tier(b.price) === f.value));
+const hasDrawing = list.some((b) => !b.photo);
+---
+
+<section id="bikes" class="bikes">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>{t.bikes.title}</h2>
+      <p>{t.bikes.lead}</p>
+    </div>
+
+    <fieldset class="filters" data-filters hidden>
+      <legend class="sr">{t.bikes.filterLabel}</legend>
+      {
+        filters.map((f) => (
+          <label>
+            <input type="radio" name="tier" value={f.value} checked={f.value === 'all'} />
+            <span>{f.label}</span>
+          </label>
+        ))
+      }
+    </fieldset>
+    <p class="sr" role="status" data-count></p>
+
+    <ul class="lot">
+      {
+        list.map((bike) => (
+          <li class="bay" data-tier={tier(bike.price)}>
+            <div class="bay-photo">
+              {bike.photo ? (
+                <Image src={bike.photo} alt={bike.name} widths={[320, 640]} sizes="(max-width: 560px) 100vw, 320px" />
+              ) : (
+                <BikeArt shape={bike.shape} color={bike.color} />
+              )}
+            </div>
+            <h3>{bike.name}</h3>
+            <p class="bay-price">
+              <Plate price={bike.price} />
+              <span>{t.bikes.per}</span>
+            </p>
+            <a class="btn btn-green" href="#booking" data-book={bike.id} aria-label={`${t.bikes.book}: ${bike.name}`}>
+              {t.bikes.book}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    {hasDrawing && <p class="fine">{t.bikes.drawing}</p>}
+  </div>
+</section>
+
+<script>
+  import { en } from '../i18n/en.ts';
+  import { th } from '../i18n/th.ts';
+
+  const t = document.documentElement.lang === 'en' ? en : th;
+  const filters = document.querySelector<HTMLFieldSetElement>('[data-filters]')!;
+  const count = document.querySelector<HTMLElement>('[data-count]')!;
+  const bays = [...document.querySelectorAll<HTMLElement>('[data-tier]')];
+
+  const apply = (value: string) => {
+    for (const bay of bays) bay.hidden = value !== 'all' && bay.dataset.tier !== value;
+    return bays.filter((bay) => !bay.hidden).length;
+  };
+
+  filters.hidden = false;
+  filters.addEventListener('change', (e) => {
+    count.textContent = t.bikes.count(apply((e.target as HTMLInputElement).value));
+  });
+  // เบราว์เซอร์อาจจำตัวกรองเดิมไว้เมื่อกดย้อนกลับ
+  const checked = filters.querySelector<HTMLInputElement>('input:checked');
+  if (checked) apply(checked.value);
+</script>

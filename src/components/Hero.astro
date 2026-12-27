@@ -1,0 +1,60 @@
+---
+import BikeArt from './BikeArt.astro';
+import Plate from './Plate.astro';
+import type { Strings } from '../i18n/th.ts';
+import { minPrice, shop } from '../data/shop.ts';
+
+interface Props {
+  t: Strings;
+}
+const { t } = Astro.props;
+const isTh = t.lang === 'th';
+---
+
+<header class="hero">
+  <div class="wrap topbar">
+    <p class="brand">{isTh ? shop.nameTh : shop.nameEn}</p>
+    <nav class="topnav" aria-label={t.nav.label}>
+      <a href="#bikes">{t.nav.bikes}</a>
+      <a href="#terms">{t.nav.terms}</a>
+      <a href="#location">{t.nav.location}</a>
+    </nav>
+    <a class="lang" href={isTh ? '/en/' : '/'} lang={isTh ? 'en' : 'th'} hreflang={isTh ? 'en' : 'th'}>{t.switchLang}</a>
+  </div>
+
+  <div class="wrap hero-main">
+    <div class="hero-copy">
+      <h1>{t.hero.title.map((line) => <span>{line} </span>)}</h1>
+      <p class="hero-lead">{t.hero.lead}</p>
+      <div class="actions">
+        <a class="btn btn-ink" href="#bikes">{t.hero.cta}</a>
+        <a class="btn btn-line" href={`tel:${shop.phoneTel}`}>{t.hero.call} {shop.phoneDisplay}</a>
+      </div>
+    </div>
+    <div class="hero-bike">
+      <p class="hero-price">
+        <span>{t.hero.from}</span>
+        <Plate price={minPrice} size="hero" />
+        <span>{t.hero.per}</span>
+      </p>
+      <BikeArt shape="classic" color="#ffffff" />
+    </div>
+  </div>
+
+  <div class="road">
+    <ol class="wrap stops" aria-label={t.road.label}>
+      <li>
+        <strong>{t.road.train}</strong>
+        <span>{t.road.trainNote}</span>
+      </li>
+      <li class="stop-shop">
+        <strong>{t.road.shop}</strong>
+        <span>{t.road.shopNote}</span>
+      </li>
+      <li>
+        <strong>{t.road.bus}</strong>
+        <span>{t.road.busNote}</span>
+      </li>
+    </ol>
+  </div>
+</header>

@@ -1,0 +1,13 @@
+---
+// ป้ายราคาหน้าตาแบบป้ายทะเบียนรถ
+interface Props {
+  price: number;
+  size?: 'card' | 'hero';
+}
+const { price, size = 'card' } = Astro.props;
+---
+
+<span class:list={['plate', `plate-${size}`]}>
+  <span class="plate-number">{price}</span>
+  <span class="plate-province" aria-hidden="true" lang="th">กาญจนบุรี</span>
+</span>

@@ -1,0 +1,81 @@
+---
+import '@fontsource/bai-jamjuree/thai-700.css';
+import '@fontsource/bai-jamjuree/latin-700.css';
+import '@fontsource/ibm-plex-sans-thai-looped/thai-400.css';
+import '@fontsource/ibm-plex-sans-thai-looped/latin-400.css';
+import '@fontsource/ibm-plex-sans-thai-looped/thai-600.css';
+import '@fontsource/ibm-plex-sans-thai-looped/latin-600.css';
+import '../styles/global.css';
+import type { Strings } from '../i18n/th.ts';
+import { maxPrice, minPrice, shop } from '../data/shop.ts';
+
+interface Props {
+  t: Strings;
+}
+const { t } = Astro.props;
+const abs = (path: string) => (Astro.site ? new URL(path, Astro.site).href : undefined);
+const here = t.lang === 'th' ? '/' : '/en/';
+const image = abs('/og.png');
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': ['LocalBusiness', 'AutoRental'],
+  name: shop.nameTh,
+  alternateName: shop.nameEn,
+  description: t.description,
+  telephone: shop.phoneTel,
+  url: abs(here),
+  image,
+  priceRange: `฿${minPrice}–${maxPrice}`,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: t.location.address,
+    addressRegion: t.lang === 'th' ? 'กาญจนบุรี' : 'Kanchanaburi',
+    addressCountry: 'TH',
+  },
+  geo: { '@type': 'GeoCoordinates', latitude: shop.lat, longitude: shop.lng },
+  hasMap: shop.mapsPlace,
+  openingHoursSpecification: {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+    opens: shop.open,
+    closes: shop.close,
+  },
+  sameAs: [shop.facebookPage, shop.facebookChatProfile, shop.tiktok],
+};
+---
+
+<!doctype html>
+<html lang={t.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t.title}</title>
+    <meta name="description" content={t.description} />
+    <meta name="theme-color" content="#ffc928" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {
+      Astro.site && (
+        <>
+          <link rel="canonical" href={abs(here)} />
+          <link rel="alternate" hreflang="th" href={abs('/')} />
+          <link rel="alternate" hreflang="en" href={abs('/en/')} />
+          <link rel="alternate" hreflang="x-default" href={abs('/')} />
+          <meta property="og:url" content={abs(here)} />
+          <meta property="og:image" content={image} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta name="twitter:card" content="summary_large_image" />
+        </>
+      )
+    }
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={t.title} />
+    <meta property="og:description" content={t.description} />
+    <meta property="og:locale" content={t.lang === 'th' ? 'th_TH' : 'en_GB'} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

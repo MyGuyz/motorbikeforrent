@@ -1,0 +1,114 @@
+---
+// ภาพวาดรถ ใช้แทนชั่วคราวจนกว่าจะมีรูปจริงใน src/assets/bikes
+import type { BikeShape } from '../data/shop.ts';
+interface Props {
+  shape: BikeShape;
+  color: string;
+}
+const { shape, color } = Astro.props;
+const dark = '#1d242c';
+const grey = '#59636e';
+const big = shape === 'family' ? 34 : shape === 'maxi' ? 31 : 28;
+const y = 178 - big;
+const rear = shape === 'maxi' ? 66 : 74;
+const front = shape === 'maxi' ? 262 : 252;
+---
+
+<svg class="bike-art" viewBox="0 0 320 190" aria-hidden="true" focusable="false">
+  <ellipse cx="162" cy="179" rx="136" ry="5" fill="#000" opacity=".14"></ellipse>
+  {
+    [rear, front].map((x) => (
+      <g>
+        <circle cx={x} cy={y} r={big} fill={dark} />
+        <circle cx={x} cy={y} r={big - 9} fill="#cfd6dc" />
+        <circle cx={x} cy={y} r={big - 12} fill={grey} />
+        {[0, 72, 144, 216, 288].map((a) => (
+          <path d={`M${x} ${y}v-${big - 10}`} stroke="#cfd6dc" stroke-width="4" transform={`rotate(${a} ${x} ${y})`} />
+        ))}
+        <circle cx={x} cy={y} r="6" fill={dark} />
+      </g>
+    ))
+  }
+
+  {
+    shape === 'sport' && (
+      <g>
+        <path d="M229 98 252 150" stroke={grey} stroke-width="8" stroke-linecap="round" />
+        <path d="M78 150h62l14-14-30-14H92z" fill={dark} />
+        <path d="M60 157h52" stroke={grey} stroke-width="9" stroke-linecap="round" />
+        <path d="M34 104c26-9 64-12 98-4l26 40h38l16-66 20-10 18 34-14 28-22 32h-70l-22-26c-24-8-48-10-70-6z" fill={color} />
+        <path d="M134 140h64l-2 18h-52z" fill={dark} />
+        <path d="M44 100c12-14 58-20 98-2l8 12c-34-6-70-6-104 0z" fill={dark} />
+        <path d="m64 118 58-4 12 16z" fill="#fff" opacity=".28" />
+        <path d="m216 82 20 26-12 22-10 6z" fill="#fff" opacity=".24" />
+        <path d="m230 68 20 24-10 4-14-14z" fill="#fdf6d8" stroke={dark} stroke-width="3" />
+        <path d="M30 102l16-6 2 10-14 4z" fill="#d9302a" />
+        <path d="M222 132c14-18 46-18 60 4l-8 6c-12-14-32-14-44-2z" fill={color} />
+      </g>
+    )
+  }
+  {
+    shape === 'classic' && (
+      <g>
+        <path d="M226 96 252 150" stroke={grey} stroke-width="8" stroke-linecap="round" />
+        <path d="M60 157h54" stroke={grey} stroke-width="9" stroke-linecap="round" />
+        <path d="M36 122c0-18 20-24 50-24h38c18 0 24 14 30 42h40c10-16 12-42 14-62 2-14 22-16 28-2 8 22 2 52-14 72-6 8-12 10-22 10h-92c-4-20-16-32-34-32-12 0-22 4-28 12-6-2-10-8-10-16z" fill={color} />
+        <path d="M150 142h48l-4 16h-46z" fill={dark} />
+        <path d="M46 98c2-14 20-18 46-18 24 0 40 6 44 18z" fill={dark} />
+        <path d="M52 114c20-6 48-6 70 0" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".55" />
+        <path d="M218 82c6 20 2 42-8 58" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".5" />
+        <circle cx="229" cy="72" r="12" fill="#fdf6d8" stroke={dark} stroke-width="4" />
+        <circle cx="38" cy="112" r="6" fill="#d9302a" />
+        <path d="M220 146c4-26 58-28 64 0l-8 2c-10-12-36-12-46 0z" fill={color} />
+      </g>
+    )
+  }
+  {
+    shape === 'maxi' && (
+      <g>
+        <path d="M232 96 262 147" stroke={grey} stroke-width="9" stroke-linecap="round" />
+        <path d="M52 157h72" stroke={grey} stroke-width="12" stroke-linecap="round" />
+        <path d="M22 98c30-10 74-10 104-2l28 22 40 0 18-44 24-8 26 34-16 26-24 34H122l-20-34c-24-8-46-8-66-4z" fill={color} />
+        <path d="M112 140h92l-10 20h-72z" fill={dark} />
+        <path d="M34 94c12-16 42-20 62-14 10 2 14 10 22 10 14 0 24 8 32 22l-18-2c-30-14-64-16-98-16z" fill={dark} />
+        <path d="m60 108 54 0 20 26z" fill={dark} opacity=".22" />
+        <path d="m212 86 26 22-22 28-12 2z" fill={dark} opacity=".2" />
+        <path d="m212 72 8-36 10-2 14 32z" fill="#a9c3d1" opacity=".85" />
+        <path d="m238 70 26 28-14 4-18-20z" fill="#fdf6d8" stroke={dark} stroke-width="3" />
+        <path d="M18 96l18-6 2 10-16 6z" fill="#d9302a" />
+        <path d="M228 128c16-20 54-20 68 6l-8 6c-14-16-40-16-52-2z" fill={dark} />
+      </g>
+    )
+  }
+  {
+    shape === 'family' && (
+      <g>
+        <path d="M222 88 252 144" stroke={grey} stroke-width="7" stroke-linecap="round" />
+        <path d="M74 144h70" stroke={grey} stroke-width="8" stroke-linecap="round" />
+        <path d="M44 158h84l22-10" stroke="#9aa5af" stroke-width="8" stroke-linecap="round" fill="none" />
+        <path d="M128 126h52l8 26-14 10h-36z" fill={grey} />
+        <path d="M134 134h44M136 143h46" stroke={dark} stroke-width="3" />
+        <path d="M34 102c30-8 62-6 92 2l38 12 38-36 24-8 8 18-16 30-14 38-20 0-6-26-46 2-38-14c-22-6-40-8-58-8z" fill={color} />
+        <path d="M44 98c20-14 70-18 104 2l10 10c-36-8-72-10-112-6z" fill={dark} />
+        <path d="m66 110 52 4 24 12z" fill="#fff" opacity=".35" />
+        <path d="m206 88 12-6-10 32-12 32-6-22z" fill="#fff" opacity=".35" />
+        <path d="m224 64 18 14-6 12-14-8z" fill="#fdf6d8" stroke={dark} stroke-width="3" />
+        <path d="M30 100l16-4 2 9-14 3z" fill="#d9302a" />
+        <path d="M214 126c14-22 58-22 74 6l-8 4c-16-18-44-18-58-2z" fill={color} />
+      </g>
+    )
+  }
+
+  <path
+    d={shape === 'maxi' ? 'M224 66 206 52l-14 2' : shape === 'family' ? 'M224 72 212 56l-16 2' : 'M226 70 214 50l-16 2'}
+    stroke={dark}
+    stroke-width="6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    fill="none"></path>
+  <path
+    d={shape === 'maxi' ? 'M208 52 202 34' : shape === 'family' ? 'M212 56 208 36' : 'M214 50 210 32'}
+    stroke={dark}
+    stroke-width="3"></path>
+  <ellipse cx={shape === 'maxi' ? 200 : 208} cy={shape === 'family' ? 33 : 29} rx="9" ry="7" fill={dark}></ellipse>
+</svg>

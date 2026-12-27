@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from './Hero.astro';
+import Bikes from './Bikes.astro';
+import Booking from './Booking.astro';
+import Terms from './Terms.astro';
+import Location from './Location.astro';
+import type { Strings } from '../i18n/th.ts';
+import { shop } from '../data/shop.ts';
+
+interface Props {
+  t: Strings;
+}
+const { t } = Astro.props;
+---
+
+<Base t={t}>
+  <a class="skip" href="#bikes">{t.skip}</a>
+  <Hero t={t} />
+  <main>
+    <Bikes t={t} />
+    <Booking t={t} />
+    <Terms t={t} />
+    <Location t={t} />
+  </main>
+  <nav class="bar" aria-label={t.bar.label}>
+    <a href={`tel:${shop.phoneTel}`}>{t.bar.call}</a>
+    <a href={shop.chatUrl} target="_blank" rel="noopener">{t.bar.chat}</a>
+    <a class="bar-book" href="#booking">{t.bar.book}</a>
+  </nav>
+</Base>

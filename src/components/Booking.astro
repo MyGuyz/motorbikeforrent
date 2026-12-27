@@ -1,0 +1,236 @@
+---
+import type { Strings } from '../i18n/th.ts';
+import { bikes, shop } from '../data/shop.ts';
+import { timeSlots } from '../lib/booking.ts';
+
+interface Props {
+  t: Strings;
+}
+const { t } = Astro.props;
+const b = t.booking;
+const slots = timeSlots(shop);
+const pickups = ['shop', 'train', 'bus'] as const;
+---
+
+<section id="booking" class="booking">
+  <div class="wrap booking-grid">
+    <div class="section-head">
+      <h2>{b.title}</h2>
+      <p>{b.lead}</p>
+      <noscript><p class="note">{b.noscript} <a href={`tel:${shop.phoneTel}`}>{shop.phoneDisplay}</a></p></noscript>
+    </div>
+
+    <form class="form" data-booking novalidate data-open={shop.open} data-close={shop.close}>
+      <div class="field">
+        <label for="bike">{b.bike}</label>
+        <select id="bike" name="bike">
+          {
+            [...bikes]
+              .sort((x, y) => x.price - y.price)
+              .map((bike) => (
+                <option value={bike.id} data-price={bike.price} data-name={bike.name}>
+                  {`${bike.name} (${bike.price} ${t.bikes.baht})`}
+                </option>
+              ))
+          }
+        </select>
+      </div>
+
+      {
+        (['start', 'end'] as const).map((key) => (
+          <fieldset class="field">
+            <legend>{b[key]}</legend>
+            <div class="pair">
+              <div>
+                <label class="sub" for={`${key}-date`}>{b.date}</label>
+                <input type="date" id={`${key}-date`} name={`${key}-date`} aria-describedby={`${key}-error`} />
+              </div>
+              <div>
+                <label class="sub" for={`${key}-time`}>{b.time}</label>
+                <select id={`${key}-time`} name={`${key}-time`} aria-describedby={`${key}-error`}>
+                  {slots.map((s) => (
+                    <option value={s} selected={s === '09:00'}>{s}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <p class="error" id={`${key}-error`} hidden />
+          </fieldset>
+        ))
+      }
+
+      <fieldset class="field">
+        <legend>{b.pickup}</legend>
+        {
+          pickups.map((p) => (
+            <label class="radio">
+              <input type="radio" name="pickup" value={p} checked={p === 'shop'} />
+              <span>{b.pickups[p]}</span>
+            </label>
+          ))
+        }
+      </fieldset>
+
+      <div class="pair">
+        <div class="field">
+          <label for="name">{b.name}</label>
+          <input id="name" name="name" autocomplete="name" maxlength="80" aria-describedby="name-error" />
+          <p class="error" id="name-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="phone">{b.phone}</label>
+          <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30" aria-describedby="phone-error" />
+          <p class="error" id="phone-error" hidden></p>
+        </div>
+      </div>
+
+      <div class="estimate" aria-live="polite">
+        <span class="estimate-label">{b.estimate}</span>
+        <strong data-total>{b.pickDates}</strong>
+        <span data-calc></span>
+        <small>{b.estimateNote}</small>
+      </div>
+
+      <button class="btn btn-green btn-wide" type="submit">{b.submit}</button>
+      <p class="fine">{b.privacy}</p>
+    </form>
+
+    <div class="result" data-result tabindex="-1" role="region" aria-labelledby="result-title" hidden>
+      <h3 id="result-title">{b.result.title}</h3>
+      <label class="sr" for="message">{b.result.message}</label>
+      <textarea id="message" readonly rows="8" data-message></textarea>
+      <p role="status" data-copy-status></p>
+      <div class="actions">
+        <a class="btn btn-green" href={shop.chatUrl} target="_blank" rel="noopener">{b.result.openChat}</a>
+        <button class="btn btn-line" type="button" data-copy>{b.result.copyAgain}</button>
+      </div>
+      <p class="note">{b.result.notYet}</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { en } from '../i18n/en.ts';
+  import { th } from '../i18n/th.ts';
+  import { bangkokDate, buildMessage, rentalDays, validate, type PickupPoint } from '../lib/booking.ts';
+
+  const t = document.documentElement.lang === 'en' ? en : th;
+  const b = t.booking;
+  const form = document.querySelector<HTMLFormElement>('[data-booking]')!;
+  const result = document.querySelector<HTMLElement>('[data-result]')!;
+  const message = document.querySelector<HTMLTextAreaElement>('[data-message]')!;
+  const copyStatus = document.querySelector<HTMLElement>('[data-copy-status]')!;
+  const total = document.querySelector<HTMLElement>('[data-total]')!;
+  const calc = document.querySelector<HTMLElement>('[data-calc]')!;
+  const field = <T extends HTMLElement = HTMLInputElement>(id: string) => document.getElementById(id) as T;
+
+  const bike = field<HTMLSelectElement>('bike');
+  const startDate = field('start-date');
+  const endDate = field('end-date');
+  const hours = { open: form.dataset.open!, close: form.dataset.close! };
+
+  const read = () => ({
+    start: { date: startDate.value, time: field<HTMLSelectElement>('start-time').value },
+    end: { date: endDate.value, time: field<HTMLSelectElement>('end-time').value },
+    price: Number(bike.selectedOptions[0]!.dataset.price),
+  });
+
+  function setError(key: string, text: string) {
+    const el = field(`${key}-error`);
+    el.textContent = text;
+    el.hidden = !text;
+    const ids = key === 'start' || key === 'end' ? [`${key}-date`, `${key}-time`] : [key];
+    for (const id of ids) {
+      if (text) field(id).setAttribute('aria-invalid', 'true');
+      else field(id).removeAttribute('aria-invalid');
+    }
+  }
+
+  function updateEstimate() {
+    const { start, end, price } = read();
+    const days = rentalDays(start, end);
+    total.textContent = days ? b.total((days * price).toLocaleString('en-US')) : b.pickDates;
+    calc.textContent = days ? b.calc(price.toLocaleString('en-US'), days) : '';
+  }
+
+  async function copy() {
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(message.value);
+      ok = true;
+    } catch {
+      message.select();
+      ok = document.execCommand('copy');
+    }
+    copyStatus.textContent = ok ? b.result.copied : b.result.copyFailed;
+  }
+
+  startDate.min = endDate.min = bangkokDate(Date.now());
+  startDate.value ||= bangkokDate(Date.now(), 1);
+  endDate.value ||= bangkokDate(Date.now(), 2);
+  updateEstimate();
+
+  startDate.addEventListener('change', () => {
+    if (startDate.value) endDate.min = startDate.value;
+  });
+
+  form.addEventListener('input', (e) => {
+    const id = (e.target as HTMLElement).id;
+    if (/^(start|end)-/.test(id)) {
+      setError('start', '');
+      setError('end', '');
+    } else if (id === 'name' || id === 'phone') {
+      setError(id, '');
+    }
+    // แก้ฟอร์มแล้ว ข้อความเดิมไม่ตรงอีกต่อไป
+    result.hidden = true;
+    updateEstimate();
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const { start, end, price } = read();
+    const name = field('name').value.trim();
+    const phone = field('phone').value.trim();
+    const dateError = validate(start, end, hours, Date.now());
+    const isStart = dateError?.includes('start') && dateError !== 'end-before-start';
+
+    setError('start', dateError && isStart ? b.errors[dateError] : '');
+    setError('end', dateError && !isStart ? b.errors[dateError] : '');
+    setError('name', name ? '' : b.errors['missing-name']);
+    setError('phone', phone.replace(/\D/g, '').length >= 8 ? '' : b.errors['missing-phone']);
+
+    const invalid = form.querySelector<HTMLElement>('[aria-invalid]');
+    if (invalid) {
+      result.hidden = true;
+      invalid.focus();
+      return;
+    }
+
+    message.value = buildMessage(
+      {
+        bikeName: bike.selectedOptions[0]!.dataset.name!,
+        pricePerDay: price,
+        start,
+        end,
+        pickup: new FormData(form).get('pickup') as PickupPoint,
+        name,
+        phone,
+      },
+      t.lang,
+    );
+    copyStatus.textContent = '';
+    result.hidden = false;
+    void copy().then(() => result.focus());
+  });
+
+  document.querySelector('[data-copy]')!.addEventListener('click', () => void copy());
+
+  for (const link of document.querySelectorAll<HTMLElement>('[data-book]')) {
+    link.addEventListener('click', () => {
+      bike.value = link.dataset.book!;
+      bike.dispatchEvent(new Event('input', { bubbles: true }));
+      bike.focus({ preventScroll: true });
+    });
+  }
+</script>

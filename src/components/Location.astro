@@ -1,0 +1,36 @@
+---
+import { Image } from 'astro:assets';
+import type { Strings } from '../i18n/th.ts';
+import { shop } from '../data/shop.ts';
+import { shopPhoto } from '../lib/photos.ts';
+interface Props {
+  t: Strings;
+}
+const { t } = Astro.props;
+const l = t.location;
+const embed = `https://www.google.com/maps?q=${shop.lat},${shop.lng}&z=17&hl=${t.lang}&output=embed`;
+---
+
+<section id="location" class="location">
+  <div class="wrap location-grid">
+    <div>
+      <h2>{l.title}</h2>
+      <p class="address">{l.address}</p>
+      <p>{l.hours}</p>
+      <div class="actions">
+        <a class="btn btn-ink" href={shop.mapsDirections} target="_blank" rel="noopener">{l.directions}</a>
+        <a class="btn btn-line" href={`tel:${shop.phoneTel}`}>{l.phone} {shop.phoneDisplay}</a>
+      </div>
+      <ul class="links">
+        <li><a href={shop.mapsPlace} target="_blank" rel="noopener">{l.viewMap}</a></li>
+        <li><a href={shop.chatUrl} target="_blank" rel="noopener">{l.chat}</a></li>
+        <li><a href={shop.facebookPage} target="_blank" rel="noopener">{l.page}</a></li>
+        <li><a href={shop.tiktok} target="_blank" rel="noopener">TikTok</a></li>
+      </ul>
+    </div>
+    <div class="map">
+      {shopPhoto && <Image src={shopPhoto} alt={l.photoAlt} widths={[480, 960]} sizes="(max-width: 860px) 100vw, 560px" />}
+      <iframe src={embed} title={l.mapTitle} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+  </div>
+</section>
