@@ -145,6 +145,8 @@ input[type='date'] { -webkit-appearance: none; appearance: none; }
 .docs dt { color: var(--muted); }
 .docs strong, .docs span { display: block; }
 .docs strong { font: 700 1.35rem/1.45 var(--display); }
+.free-title { margin-top: 1.75rem; }
+.free { margin-top: .5rem; font: 700 1.35rem/1.45 var(--display); }
 .bans ul { display: grid; gap: 1rem; margin-top: 1rem; }
 .bans li { display: flex; align-items: center; gap: 1rem; font: 700 1.35rem/1.45 var(--display); }
 .bans li::before {
